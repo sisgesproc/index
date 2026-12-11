@@ -377,10 +377,10 @@ function tabela(colunas, linhas, acoes, vazio, ord) {
   }
   if (!linhas || !linhas.length) return h('div', { class: 'tabela-wrap' }, h('div', { class: 'vazio' }, vazio || 'Nenhum registro encontrado.'));
   const cab = h('tr', null, colunas.map(function (c) {
-    if (!ord || !ord.aoOrdenar || c.ord === false) return h('th', { scope: 'col' }, c.r);
+    if (!ord || !ord.aoOrdenar || c.ord === false) return h('th', { scope: 'col', style: c.w ? { width: c.w } : null }, c.r);
     const ativa = ord.campo === c.k;
     const alterna = function () { ord.aoOrdenar(c.k, ativa && ord.dir === 'ASC' ? 'DESC' : 'ASC'); };
-    return h('th', { scope: 'col', class: 'ord' + (ativa ? ' ord-ativa' : ''), tabindex: '0', role: 'button', title: 'Ordenar por ' + c.r, 'aria-sort': ativa ? (ord.dir === 'ASC' ? 'ascending' : 'descending') : 'none',
+    return h('th', { scope: 'col', style: c.w ? { width: c.w } : null, class: 'ord' + (ativa ? ' ord-ativa' : ''), tabindex: '0', role: 'button', title: 'Ordenar por ' + c.r, 'aria-sort': ativa ? (ord.dir === 'ASC' ? 'ascending' : 'descending') : 'none',
       onclick: alterna, onkeydown: function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alterna(); } } },
       c.r, h('span', { class: 'seta', 'aria-hidden': 'true' }, ativa ? (ord.dir === 'ASC' ? ' ▲' : ' ▼') : ' ↕'));
   }), acoes ? h('th', null, 'Ações') : null);
