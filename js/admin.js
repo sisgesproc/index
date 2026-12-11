@@ -236,8 +236,17 @@ const Principal = {
       try { history.replaceState(null, '', dest); } catch (e) { /* iframe isolado: ignora */ }
       Principal.rotear();
     });
+    if (App.token && Principal.expirouPorInatividade()) { App.token = ''; Armazem.gravar('sgp_tk', ''); Armazem.gravar('sgp_ult', ''); return Principal.mostrarLogin('Sessão encerrada por inatividade. Entre novamente.'); }
     if (!App.token) return Principal.mostrarLogin();
     Principal.carregarSessao().catch(function () { Principal.mostrarLogin(); });
+  },
+
+  /** Acorda o servidor (Apps Script "dorme" quando ocioso) enquanto a pessoa digita o login: a primeira chamada fica bem mais rápida. */
+  aquecerServidor: function () {
+    if (App.aquecido && Date.now() - App.aquecido < 4 * 60 * 1000) return;
+    App.aquecido = Date.now();
+    const antes = App.silencioso; App.silencioso = true;
+    try { api('sistema.info').catch(function () { /* só aquecimento */ }); } finally { App.silencioso = antes; }
   },
 
   ICONE_BALANCA: ['M12 3v18', 'M8 21h8', 'M4 7h16', 'M4 7l-2.5 6a3 3 0 0 0 5 0L4 7z', 'M20 7l-2.5 6a3 3 0 0 0 5 0L20 7z'],
@@ -254,12 +263,13 @@ const Principal = {
 
   mostrarLogin: function (aviso) {
     Principal.pararInatividade();
+    Principal.aquecerServidor();
     const ident = h('input', { type: 'text', autocomplete: 'username', 'aria-label': 'E-mail' });
     const senha = h('input', { type: 'password', autocomplete: 'current-password', 'aria-label': 'Senha' });
     const msg = h('div', { class: 'aviso verm', hidden: true, role: 'alert' });
     function entrar() {
       msg.hidden = true;
-      api('auth.login', { identificador: ident.value, senha: senha.value }).then(function (r) { App.token = r.token; Armazem.gravar('sgp_tk', r.token); return Principal.carregarSessao(); })
+      api('auth.login', { identificador: ident.value, senha: senha.value }).then(function (r) { App.token = r.token; Armazem.gravar('sgp_tk', r.token); Principal.marcarAtividade(true); return Principal.carregarSessao(r); })
         .catch(function (e) { msg.textContent = e.message; msg.hidden = false; });
     }
 
@@ -307,8 +317,9 @@ const Principal = {
     ident.focus();
   },
 
-  carregarSessao: function () {
-    return Promise.all([api('auth.estado'), App.meta ? Promise.resolve(App.meta) : api('sistema.metadados')]).then(function (r) {
+  carregarSessao: function (pre) {
+    const pronto = pre && pre.estado && pre.metadados; // vindo do login: sem novas idas ao servidor
+    return Promise.all([pronto ? Promise.resolve(pre.estado) : api('auth.estado'), pronto ? Promise.resolve(pre.metadados) : (App.meta ? Promise.resolve(App.meta) : api('sistema.metadados'))]).then(function (r) {
       App.estado = r[0]; App.meta = r[1]; Refs.limpar();
       if (App.estado.usuario.trocarSenha) return Principal.trocaObrigatoria();
       if (App.estado.usuario.lgpdPendente) return Lgpd.telaAceite();
@@ -336,8 +347,30 @@ const Principal = {
   sair: function (aviso) {
     const msg = typeof aviso === 'string' ? aviso : undefined;
     Principal.pararInatividade();
-    const fim = function () { App.token = ''; App.estado = null; Armazem.gravar('sgp_tk', ''); App.rota = ''; Principal.mostrarLogin(msg); };
-    api('auth.logout').then(fim).catch(fim);
+    const tk = App.token;
+    // a tela de login aparece na hora, sem esperar o servidor; o encerramento da sessão no servidor segue em segundo plano
+    if (tk) { const antes = App.silencioso; App.silencioso = true; try { api('auth.logout').catch(function () { /* sessão expira sozinha */ }); } finally { App.silencioso = antes; } }
+    App.token = ''; App.estado = null; Armazem.gravar('sgp_tk', ''); Armazem.gravar('sgp_ult', ''); App.rota = '';
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* iframe isolado: ignora */ }
+    document.querySelectorAll('.modal-fundo, .fundo-modal, .menu-acoes').forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); });
+    Principal.mostrarLogin(msg);
+  },
+
+  /** Última atividade guardada (sobrevive a recarregar/retomar a aba): ao voltar depois do tempo limite, vai direto ao login. */
+  marcarAtividade: function (forcar) {
+    const agora = Date.now();
+    if (!forcar && App.inatGravado && agora - App.inatGravado < 5000) return;
+    App.inatGravado = agora; Armazem.gravar('sgp_ult', String(agora));
+  },
+  expirouPorInatividade: function () {
+    const ult = Number(Armazem.ler('sgp_ult')) || 0;
+    return !!(App.token && ult && Date.now() - ult > (App.inatMs || 15 * 60 * 1000));
+  },
+  verificarInatividade: function () {
+    if (!App.token) return;
+    if (Principal.expirouPorInatividade() || (App.inatUltimo && Date.now() - App.inatUltimo > (App.inatMs || 15 * 60 * 1000))) {
+      Principal.pararInatividade(); Principal.sair('Sessão encerrada por inatividade. Entre novamente.');
+    }
   },
 
   /** Encerramento automático por inatividade: avisa 1 minuto antes e sai da aplicação ao esgotar o tempo (padrão 15 min). */
@@ -345,10 +378,13 @@ const Principal = {
     if (App.inatTimer) return;
     App.inatMs = App.inatMs || 15 * 60 * 1000; App.inatAvisoMs = App.inatAvisoMs || 60 * 1000;
     App.inatUltimo = Date.now();
-    const marcar = function () { if (!App.inatAviso) App.inatUltimo = Date.now(); };
+    const marcar = function () { if (!App.inatAviso) { App.inatUltimo = Date.now(); Principal.marcarAtividade(); } };
     App.inatOuvintes = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel'];
     App.inatOuvintes.forEach(function (ev) { window.addEventListener(ev, marcar, { passive: true, capture: true }); });
     App.inatMarcar = marcar;
+    Principal.marcarAtividade(true);
+    App.inatVisivel = function () { if (document.visibilityState === 'visible') Principal.verificarInatividade(); };
+    document.addEventListener('visibilitychange', App.inatVisivel); window.addEventListener('pageshow', App.inatVisivel); window.addEventListener('focus', App.inatVisivel);
     App.inatTimer = setInterval(function () {
       if (!App.token) return;
       const falta = App.inatMs - (Date.now() - App.inatUltimo);
@@ -368,7 +404,7 @@ const Principal = {
   },
 
   continuarConectado: function () {
-    App.inatUltimo = Date.now();
+    App.inatUltimo = Date.now(); Principal.marcarAtividade(true);
     if (App.inatAviso) { App.inatAviso.remove(); App.inatAviso = null; }
     api('auth.estado').catch(function () { /* se a sessão já expirou no servidor, o fluxo normal volta ao login */ });
   },
@@ -377,6 +413,7 @@ const Principal = {
     if (App.inatTimer) { clearInterval(App.inatTimer); App.inatTimer = null; }
     if (App.inatOuvintes && App.inatMarcar) App.inatOuvintes.forEach(function (ev) { window.removeEventListener(ev, App.inatMarcar, { capture: true }); });
     App.inatOuvintes = null;
+    if (App.inatVisivel) { document.removeEventListener('visibilitychange', App.inatVisivel); window.removeEventListener('pageshow', App.inatVisivel); window.removeEventListener('focus', App.inatVisivel); App.inatVisivel = null; }
     if (App.inatAviso) { App.inatAviso.remove(); App.inatAviso = null; }
   },
 
