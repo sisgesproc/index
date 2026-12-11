@@ -274,6 +274,8 @@ td.acoes{text-align:center;width:1%;white-space:nowrap}
  .tabela-wrap td.c-desc{order:5;flex:0 0 100%;font-size:13px;color:var(--texto)}
  .tabela-wrap td.c-desc:empty{display:none}
  .tabela-wrap td.c-desc::before{font-size:13px;color:var(--texto)}
+ .tabela-wrap tr:has(td.c-tit) td:not([class*="c-"]):not(.acoes){order:6;flex:0 0 100%;font-size:13px;color:var(--texto)}
+ .tabela-wrap tr:has(td.c-tit) td:not([class*="c-"]):not(.acoes)::before{font-size:13px;color:var(--cinza);font-weight:600}
  .tabela-wrap td.acoes{top:8px}
 }
 
