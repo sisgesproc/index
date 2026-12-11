@@ -278,4 +278,7 @@ td.acoes{text-align:center;width:1%;white-space:nowrap}
  .tabela-wrap tr:has(td.c-tit) td:not([class*="c-"]):not(.acoes)::before{font-size:13px;color:var(--cinza);font-weight:600}
  .tabela-wrap td.acoes{top:8px}
 }
+/* matriz de perfis e permissões */
+@media (min-width:861px){.cel-perm{text-align:center}}
+@media (max-width:860px){.tabela-wrap td.cel-perm{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}.tabela-wrap td.cel-perm::before{content:attr(data-rotulo);flex:1;font-weight:400;color:var(--texto)}}
 
