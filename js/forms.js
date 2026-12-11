@@ -323,6 +323,8 @@ const Cad = {
     return lista.map(function (k) {
       const c = Cad.campo(entidade, k);
       const col = { k: k, r: k === 'EMPRESA' ? 'Empresa' : (c ? c.r : (ROTULOS_EXTRA[k] || k)), t: c ? c.t : '' };
+      if (k === 'ORDEM' && lista.indexOf('DESCRICAO') >= 0) col.w = '90px';
+      if (k === 'DESCRICAO' && lista.indexOf('ORDEM') >= 0) col.w = '75%';
       if (k === 'STATUS' || k === 'STATUS_EFETIVO') col.fmt = function (v) { return v ? selo(v, corStatus(v)) : ''; };
       else if (k === 'STATUS_PROXIMIDADE' || k === 'ALERTA_PRAZO') col.fmt = function (v) { return ROTULOS_ALERTA[v] ? selo(ROTULOS_ALERTA[v], corStatus(v)) : ''; };
       else if (entidade === 'MODELOS_PETICAO' && k === 'ID_TIPO_PROCESSO') col.fmt = function (v) { const lst = Refs.pronto('TIPOS_PROCESSOS') ? Refs.dados('TIPOS_PROCESSOS') : null; const ach = lst ? lst.filter(function (i) { return i.id === v; })[0] : null; if (v && lst && !ach) return h('span', { class: 'dica' }, '(tipo não encontrado)'); const t = ach ? ach.rotulo : (v || ''); return v ? h('a', { href: '#/cadastro/TIPOS_PROCESSOS', title: 'Ver tipo de processo', onclick: function () { App.filtroInicial = { entidade: 'TIPOS_PROCESSOS', termo: String(t), voltar: '#/cadastro/MODELOS_PETICAO' }; } }, t) : ''; };
