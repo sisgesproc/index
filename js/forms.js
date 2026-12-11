@@ -320,9 +320,18 @@ const Cad = {
   colunas: function (entidade, refs) {
     const e = Cad.def(entidade);
     const lista = (App.todas && !e.global ? ['EMPRESA'] : []).concat(e.colunasLista);
-    return lista.map(function (k) {
+    const extra = entidade === 'TIPOS_PROCESSOS' ? ['DATA_ALTERACAO'] : []; // só aparece no card do celular
+    return lista.concat(extra).map(function (k) {
       const c = Cad.campo(entidade, k);
       const col = { k: k, r: k === 'EMPRESA' ? 'Empresa' : (c ? c.r : (ROTULOS_EXTRA[k] || k)), t: c ? c.t : '' };
+      // classes dos cards do celular (Tipos de processo e Modelos de petição)
+      if (entidade === 'TIPOS_PROCESSOS') {
+        col.cls = { CODIGO: 'c-cod', TIPO_PROCESSO: 'c-tit', INSTANCIA: 'c-chip', CATEGORIA: 'c-chip', NATUREZA: 'c-chip', STATUS: 'c-st', DATA_ALTERACAO: 'c-atual so-cartao' }[k] || '';
+        if (k === 'DATA_ALTERACAO') { col.r = 'Atualizado em'; col.ord = false; col.fmt = function (v) { return Fmt.data ? Fmt.data(v) : String(v || '').slice(0, 10); }; }
+      } else if (entidade === 'MODELOS_PETICAO') {
+        col.cls = { TITULO: 'c-tit', ID_TIPO_PROCESSO: 'c-tipo', DESCRICAO: 'c-desc', STATUS: 'c-st' }[k] || '';
+        if (k === 'ID_TIPO_PROCESSO') col.rm = 'Tipo';
+      }
       if (k === 'ORDEM' && lista.indexOf('DESCRICAO') >= 0) col.w = '90px';
       if (k === 'DESCRICAO' && lista.indexOf('ORDEM') >= 0) col.w = '75%';
       if (k === 'STATUS' || k === 'STATUS_EFETIVO') col.fmt = function (v) { return v ? selo(v, corStatus(v)) : ''; };
