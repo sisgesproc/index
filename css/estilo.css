@@ -250,6 +250,30 @@ td.acoes{text-align:center;width:1%;white-space:nowrap}
 .fundo-modal .carga-pagina{position:static;transform:none;box-shadow:none;border:0;padding:24px 0}
 /* abas em caixa alta */
 .abas button{text-transform:uppercase;letter-spacing:.03em;font-size:13px;font-weight:600}
-/* ícone do menu (hambúrguer) em azul no celular */
-.topo .btn.menu-btn,.topo .menu-btn{color:var(--azul2)}
+/* ícone do menu: botão azul com ícone branco */
+.topo .btn.menu-btn,.topo .menu-btn{background:var(--azul2);color:#fff;border-color:var(--azul2)}
+@media (min-width:861px){.so-cartao{display:none!important}}
+@media (max-width:860px){
+ /* borda esquerda azul em todos os cards das listas */
+ .tabela-wrap tr{border-left:4px solid var(--azul2)}
+ /* card: Tipos de processo (código • situação, título, chips, atualizado em) e Modelos de petição (situação, título, tipo, descrição) */
+ .tabela-wrap tr:has(td.c-tit){display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:12px 44px 12px 14px}
+ .tabela-wrap tr:has(td.c-tit) td{padding:0;border:0;display:block;line-height:1.35}
+ .tabela-wrap td.c-cod,.tabela-wrap td.c-st,.tabela-wrap td.c-chip,.tabela-wrap td.c-tit,.tabela-wrap td.c-atual,.tabela-wrap td.c-tipo,.tabela-wrap td.c-desc{padding-right:0}
+ .tabela-wrap td.c-cod::before,.tabela-wrap td.c-st::before,.tabela-wrap td.c-chip::before,.tabela-wrap td.c-tit::before{display:none}
+ .tabela-wrap td.c-cod{order:1;font-weight:700;font-size:13px;color:var(--azul2)}
+ .tabela-wrap td.c-st{order:2}
+ .tabela-wrap td.c-tit{order:3;flex:0 0 100%;font-size:16px;font-weight:700;color:var(--texto)}
+ .tabela-wrap tr:has(td.c-tit) td.c-chip{order:4;border:1px solid var(--borda);border-radius:6px;padding:2px 8px;font-size:12px;background:#f7f9fc;color:var(--texto)}
+ .tabela-wrap td.c-chip:empty{display:none}
+ .tabela-wrap td.c-atual{order:5;flex:0 0 100%;font-size:12px;color:var(--cinza)}
+ .tabela-wrap td.c-atual::before{font-size:12px;font-weight:400;color:var(--cinza)}
+ .tabela-wrap tr:has(td.c-tit) td.c-tipo{order:4;border:1px solid var(--borda);border-radius:6px;padding:2px 8px;font-size:12px;background:#f7f9fc;color:var(--texto)}
+ .tabela-wrap td.c-tipo:empty{display:none}
+ .tabela-wrap td.c-tipo::before{font-size:12px;color:var(--texto);font-weight:400}
+ .tabela-wrap td.c-desc{order:5;flex:0 0 100%;font-size:13px;color:var(--texto)}
+ .tabela-wrap td.c-desc:empty{display:none}
+ .tabela-wrap td.c-desc::before{font-size:13px;color:var(--texto)}
+ .tabela-wrap td.acoes{top:8px}
+}
 
