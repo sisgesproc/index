@@ -245,7 +245,7 @@ td.acoes{text-align:center;width:1%;white-space:nowrap}
  .campos-modelo ul{columns:1}
 }
 /* indicador de carregamento sempre no centro da área visível da página */
-.carga-pagina{position:fixed;top:50%;left:calc(50% + 32px);transform:translate(-50%,-50%);z-index:120;padding:22px 30px;background:#fff;border:1px solid #e1e6ee;border-radius:14px;box-shadow:0 10px 30px rgba(15,35,65,.16);pointer-events:none}
+.carga-pagina{position:fixed;top:50%;left:calc(50% + 32px);transform:translate(-50%,-50%);z-index:120;padding:0;background:none;border:0;box-shadow:none;pointer-events:none}
 @media (max-width:860px){.carga-pagina{left:50%}}
 .fundo-modal .carga-pagina{position:static;transform:none;box-shadow:none;border:0;padding:24px 0}
 
