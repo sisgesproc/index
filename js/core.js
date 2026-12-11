@@ -1,3 +1,4 @@
+
 /* ============================================================================
  * SISPROC — JSCore: comunicação com o servidor, construtor seguro de DOM,
  * formatação e componentes de interface. Nenhum dado é inserido via innerHTML.
@@ -251,7 +252,8 @@ window.addEventListener('scroll', function (ev) { if (ev.target && ev.target.clo
 function menuAcoes(conteudo) {
   const itens = [].concat(conteudo === undefined ? [] : conteudo).reduce(function (a, x) { return a.concat(x); }, []).filter(function (x) { return x !== null && x !== undefined && x !== false; });
   if (!itens.length) return null;
-  const botao = h('button', { type: 'button', class: 'btn-acoes', title: 'Ações', 'aria-label': 'Ações da linha', 'aria-haspopup': 'true', 'aria-expanded': 'false' }, '⋮');
+  const botao = h('button', { type: 'button', class: 'btn-acoes', title: 'Ações', 'aria-label': 'Ações da linha', 'aria-haspopup': 'true', 'aria-expanded': 'false' });
+  botao.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="2.1" fill="currentColor"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/><circle cx="12" cy="19" r="2.1" fill="currentColor"/></svg>';
   botao.addEventListener('click', function (ev) {
     ev.stopPropagation();
     if (menuAcoesAberto && menuAcoesAberto.botao === botao) return fecharMenuAcoes();
@@ -441,3 +443,4 @@ function lerArquivoBase64(arquivo) {
   });
 }
 function podeX(chave) { return !!(App.estado && App.estado.permissoes && App.estado.permissoes[chave]); }
+
