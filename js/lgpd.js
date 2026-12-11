@@ -1,3 +1,4 @@
+
 /**
  * SISPROC — JSLgpd: interface da LGPD (Lei 13.709/2018)
  * Política de Privacidade + aceite, painel do Encarregado (solicitações dos titulares,
@@ -42,7 +43,7 @@ const Lgpd = {
 
   /* ------------------------------ página do Encarregado ------------------------------ */
   pagina: function () {
-    const area = h('div', null, h('div', { class: 'cab-pagina' }, h('h1', null, 'LGPD — Proteção de dados pessoais')));
+    const area = h('div', null, h('div', { class: 'cab-pagina' }, h('h1', null, 'LGPD')));
     api('lgpd.painel').then(function (pn) {
       Lgpd.meta = pn;
       anexar(area, abas([
@@ -232,3 +233,4 @@ const Lgpd = {
     return box;
   }
 };
+
