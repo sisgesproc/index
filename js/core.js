@@ -210,8 +210,13 @@ function abas(itens, inicial, aoTrocar) {
   function ir(id) {
     Object.keys(botoes).forEach(function (k) { botoes[k].classList.toggle('ativo', k === id); botoes[k].setAttribute('aria-selected', k === id ? 'true' : 'false'); });
     const item = itens.filter(function (i) { return i.id === id; })[0];
-    montar(area, h('p', { class: 'vazio' }, 'Carregando…'));
-    Promise.resolve(item.render()).then(function (c) { montar(area, c); }).catch(function (e) { montar(area, h('div', { class: 'aviso verm' }, e.message)); });
+    Array.prototype.slice.call(document.querySelectorAll('.carga-pagina')).forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); });
+    montar(area, cargaPagina('Carregando…')); // círculo no centro da tela ao clicar na aba
+    Promise.resolve(item.render()).then(function (c) {
+      montar(area, c);
+      // os dados da aba ainda estão sendo buscados: mantém o círculo no centro até terminar
+      if (App.ocupado > 0 && !document.querySelector('.carga-pagina')) area.appendChild(cargaPagina('Carregando…'));
+    }).catch(function (e) { montar(area, h('div', { class: 'aviso verm' }, e.message)); });
     if (aoTrocar) aoTrocar(id);
   }
   itens.forEach(function (i) { botoes[i.id] = h('button', { type: 'button', role: 'tab', onclick: function () { ir(i.id); } }, i.rotulo); barra.appendChild(botoes[i.id]); });
@@ -377,10 +382,10 @@ function tabela(colunas, linhas, acoes, vazio, ord) {
   }
   if (!linhas || !linhas.length) return h('div', { class: 'tabela-wrap' }, h('div', { class: 'vazio' }, vazio || 'Nenhum registro encontrado.'));
   const cab = h('tr', null, colunas.map(function (c) {
-    if (!ord || !ord.aoOrdenar || c.ord === false) return h('th', { scope: 'col', style: c.w ? { width: c.w } : null }, c.r);
+    if (!ord || !ord.aoOrdenar || c.ord === false) return h('th', { scope: 'col', class: c.cls || null, style: c.w ? { width: c.w } : null }, c.r);
     const ativa = ord.campo === c.k;
     const alterna = function () { ord.aoOrdenar(c.k, ativa && ord.dir === 'ASC' ? 'DESC' : 'ASC'); };
-    return h('th', { scope: 'col', style: c.w ? { width: c.w } : null, class: 'ord' + (ativa ? ' ord-ativa' : ''), tabindex: '0', role: 'button', title: 'Ordenar por ' + c.r, 'aria-sort': ativa ? (ord.dir === 'ASC' ? 'ascending' : 'descending') : 'none',
+    return h('th', { scope: 'col', style: c.w ? { width: c.w } : null, class: 'ord' + (ativa ? ' ord-ativa' : '') + (c.cls ? ' ' + c.cls : ''), tabindex: '0', role: 'button', title: 'Ordenar por ' + c.r, 'aria-sort': ativa ? (ord.dir === 'ASC' ? 'ascending' : 'descending') : 'none',
       onclick: alterna, onkeydown: function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alterna(); } } },
       c.r, h('span', { class: 'seta', 'aria-hidden': 'true' }, ativa ? (ord.dir === 'ASC' ? ' ▲' : ' ▼') : ' ↕'));
   }), acoes ? h('th', null, 'Ações') : null);
@@ -388,7 +393,7 @@ function tabela(colunas, linhas, acoes, vazio, ord) {
     return h('tr', null, colunas.map(function (c) {
       const v = l[c.k];
       const conteudo = c.fmt ? c.fmt(v, l) : Fmt.porTipo(c.t, v);
-      return h('td', { class: c.num || c.t === 'moeda' || c.t === 'numero' ? 'num' : '', 'data-rotulo': c.r }, conteudo);
+      return h('td', { class: ((c.num || c.t === 'moeda' || c.t === 'numero') ? 'num ' : '') + (c.cls || ''), 'data-rotulo': c.rm || c.r }, conteudo);
     }), acoes ? h('td', { class: 'acoes', 'data-rotulo': '' }, menuAcoes(acoes(l))) : null);
   });
   return h('div', { class: 'tabela-wrap' }, h('table', null, h('thead', null, cab), h('tbody', null, corpo)));
