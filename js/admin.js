@@ -154,9 +154,9 @@ Adm.perfis = function () {
     const linhas = r.perfis.map(function (p) {
       const fixo = p.NOME_PERFIL === 'Administrador geral';
       caixas[p.ID_PERFIL] = {};
-      return h('tr', null, h('td', null, h('strong', null, p.NOME_PERFIL), p.personalizado ? h('span', { class: 'selo azul', style: { marginLeft: '6px' } }, 'personalizado') : null, h('div', { class: 'dica' }, p.DESCRICAO)), App.meta.permissoes.map(function (k) {
+      return h('tr', null, h('td', { 'data-rotulo': '' }, h('strong', null, p.NOME_PERFIL), p.personalizado ? h('span', { class: 'selo azul', style: { marginLeft: '6px' } }, 'personalizado') : null, h('div', { class: 'dica' }, p.DESCRICAO)), App.meta.permissoes.map(function (k) {
         const c = h('input', { type: 'checkbox', checked: p[k] === true, disabled: fixo || k === 'VISUALIZAR', 'aria-label': p.NOME_PERFIL + ': ' + App.meta.permissoesRotulos[k] });
-        caixas[p.ID_PERFIL][k] = c; return h('td', { style: { textAlign: 'center' } }, c);
+        caixas[p.ID_PERFIL][k] = c; return h('td', { class: 'cel-perm', 'data-rotulo': App.meta.permissoesRotulos[k] }, c);
       }));
     });
     const temProprio = r.perfis.some(function (p) { return p.personalizado; });
