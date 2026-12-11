@@ -1,3 +1,4 @@
+
 /* ============================================================================
  * SISPROC — JSAdmin: login, estrutura da aplicação (shell), roteador e
  * telas administrativas (empresas, usuários, perfis, configurações).
@@ -174,7 +175,7 @@ Adm.perfis = function () {
 
 /* ------------------------------ Configurações ------------------------------- */
 Adm.config = function () {
-  const area = h('div', null, h('div', { class: 'cab-pagina' }, h('h1', null, 'Configurações da empresa')));
+  const area = h('div', null, h('div', { class: 'cab-pagina' }, h('h1', null, 'Configurações')));
   api('config.obter').then(function (r) {
     const ctrls = {};
     const campos = r.itens.map(function (i) {
@@ -579,3 +580,4 @@ const Principal = {
     window.scrollTo(0, 0);
   }
 };
+
