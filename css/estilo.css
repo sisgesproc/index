@@ -181,7 +181,7 @@ td.acoes{text-align:center;width:1%;white-space:nowrap}
  aside.lateral .marca{justify-content:flex-end;padding:6px 10px;background:none;border-bottom:0}
  .topo{padding:8px 12px}.topo select{max-width:none}.topo-empresa>select{width:100%}
  .grade-kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grade-kpi .kpi{min-width:0;padding:12px}.grade-kpi .kpi .v{font-size:20px;overflow-wrap:anywhere}
- .cab-pagina{flex-wrap:wrap;gap:8px}
+ .cab-pagina{flex-wrap:wrap;gap:8px}.cab-pagina h1{font-size:18px;flex:1 1 120px;min-width:0;overflow-wrap:anywhere}.cab-pagina .esp{display:none}.cab-pagina .btn{flex:0 0 auto}
  .filtros{flex-wrap:wrap}.filtros .campo{flex:1 1 100%}
  /* tabelas viram cards no celular */
  .tabela-wrap{overflow:visible;border:0;background:transparent}
