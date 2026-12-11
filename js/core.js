@@ -381,6 +381,12 @@ function tabela(colunas, linhas, acoes, vazio, ord) {
     return wrap;
   }
   if (!linhas || !linhas.length) return h('div', { class: 'tabela-wrap' }, h('div', { class: 'vazio' }, vazio || 'Nenhum registro encontrado.'));
+  // cards do celular: sem layout próprio, a situação vira selo no topo e a 1ª coluna de texto vira o título
+  const semCls = !colunas.some(function (c) { return c.cls; });
+  const ehSt = function (c) { return /^(STATUS|STATUS_EFETIVO|SITUACAO|SITUACAO_PROCESSO)$/.test(c.k); };
+  let iTit = -1;
+  if (semCls) colunas.forEach(function (c, i) { if (iTit < 0 && !ehSt(c) && !c.num && c.k !== 'EMPRESA' && ['moeda', 'numero', 'data'].indexOf(c.t) < 0) iTit = i; });
+  colunas = colunas.map(function (c, i) { return semCls && (ehSt(c) || i === iTit) ? Object.assign({}, c, { cls: ehSt(c) ? 'c-st' : 'c-tit' }) : c; });
   const cab = h('tr', null, colunas.map(function (c) {
     if (!ord || !ord.aoOrdenar || c.ord === false) return h('th', { scope: 'col', class: c.cls || null, style: c.w ? { width: c.w } : null }, c.r);
     const ativa = ord.campo === c.k;
