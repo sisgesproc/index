@@ -355,7 +355,7 @@ const Cad = {
       else if (c.t === 'lista' && c.opcoes) c.opcoes.forEach(function (o) { if (o) sel.appendChild(h('option', { value: o }, o)); });
       else api('cadastro.distintos', { entidade: entidade, campo: k }).then(function (vs) { vs.forEach(function (o) { sel.appendChild(h('option', { value: o }, o)); }); }).catch(function () { /* filtro opcional */ });
       if (inicial && inicial.filtros && inicial.filtros[k]) { colFiltros[k] = inicial.filtros[k]; sel.value = inicial.filtros[k]; }
-      return h('div', { class: 'campo' }, h('label', null, k === 'STATUS' ? 'Situação do cadastro' : c.r), sel);
+      return h('div', { class: 'campo' }, h('label', null, k === 'STATUS' ? 'Situação' : c.r), sel);
     }).filter(Boolean);
     if (inicial && inicial.termo) { estado.termo = inicial.termo; busca.value = inicial.termo; }
     const de = e.campoData ? h('input', { type: 'date', 'aria-label': 'De', onchange: function () { estado.de = de.value; estado.page = 1; carregar(); } }) : null;
@@ -455,7 +455,7 @@ const Cad = {
     const mTit = h('input', { type: 'text', 'aria-label': 'Título do modelo', maxlength: 150, placeholder: 'Título do modelo' });
     const mTxt = h('textarea', { rows: 6, 'aria-label': 'Texto do modelo', placeholder: 'Texto do modelo (use os campos disponíveis, ex.: {{RECLAMANTE_NOME}})' });
     const blocoModelo = entidade === 'TIPOS_PROCESSOS' && !edicao && window.podeX('INCLUIR') ? h('details', { class: 'campos-modelo' }, h('summary', null, 'Incluir modelo de petição para este tipo (opcional)'),
-      h('p', { class: 'dica' }, 'Preencha para já criar um modelo vinculado a este tipo ao salvar.'), h('label', null, 'Título do modelo', mTit), h('label', null, 'Texto do modelo', mTxt)) : null;
+      h('p', { class: 'dica' }, 'Preencha para já criar um modelo vinculado a este tipo ao salvar.'), h('label', null, 'Título do modelo', mTit), h('label', null, 'Texto do modelo', mTxt), Cad.camposModelo()) : null;
     modalFormulario((edicao ? 'Editar ' : 'Novo ') + e.singular.toLowerCase(), campos, registro || {}, function (v) {
       const dados = Object.assign({}, v);
       if (edicao) dados[e.id] = registro[e.id];
