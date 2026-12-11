@@ -20,7 +20,7 @@ function ocupar(delta) {
 }
 /** Círculo girando com 3 pontinhos, em linha, para páginas que ainda estão buscando os dados. */
 function cargaPagina(texto) {
-  return h('div', { class: 'carga-pagina', role: 'status', 'aria-live': 'polite' }, h('div', { class: 'giro' }, h('div', { class: 'anel' }), h('div', { class: 'pontos' }, h('i'), h('i'), h('i'))), h('span', null, texto || 'Carregando…'));
+  return h('div', { class: 'carga-pagina', role: 'status', 'aria-live': 'polite', 'aria-label': texto || 'Carregando' }, h('div', { class: 'giro' }, h('div', { class: 'anel' }), h('div', { class: 'pontos' }, h('i'), h('i'), h('i')))); // só o círculo, sem texto
 }
 /** Chama o roteador do servidor. Rejeita com Error(mensagem segura). */
 /** Dentro do Apps Script usa google.script.run; hospedado fora (ex.: GitHub Pages) usa fetch para a URL do Web App. */
