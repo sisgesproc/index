@@ -197,7 +197,7 @@ Adm.config = function () {
 /** Sobreposição com círculo girando (três pontinhos ao centro) durante operações longas; retorna a função que a fecha. */
 Adm.carregando = function (titulo, sub) {
   const caixa = h('div', { class: 'carregando', role: 'alertdialog', 'aria-live': 'assertive', 'aria-label': titulo },
-    h('div', { class: 'carregando-card' }, h('div', { class: 'giro' }, h('div', { class: 'anel' }), h('div', { class: 'pontos' }, h('i'), h('i'), h('i'))), h('strong', null, titulo), sub ? h('small', null, sub) : null));
+    h('div', { class: 'carregando-card' }, h('div', { class: 'giro' }, h('div', { class: 'anel' }), h('div', { class: 'pontos' }, h('i'), h('i'), h('i')))));
   document.body.appendChild(caixa);
   return function () { if (caixa.parentNode) caixa.parentNode.removeChild(caixa); };
 };
