@@ -250,4 +250,6 @@ td.acoes{text-align:center;width:1%;white-space:nowrap}
 .fundo-modal .carga-pagina{position:static;transform:none;box-shadow:none;border:0;padding:24px 0}
 /* abas em caixa alta */
 .abas button{text-transform:uppercase;letter-spacing:.03em;font-size:13px;font-weight:600}
+/* ícone do menu (hambúrguer) em azul no celular */
+.topo .btn.menu-btn,.topo .menu-btn{color:var(--azul2)}
 
