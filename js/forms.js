@@ -1,3 +1,4 @@
+
 /* ============================================================================
  * SISPROC — JSForms: campos, formulários e telas de cadastro dirigidos pelos
  * metadados (App.meta.entidades), iguais aos usados na validação do servidor.
@@ -695,3 +696,4 @@ Cad.importar = function (entidade, aoConcluir) {
     if (modo === 'substituir') api('cadastro.inativarParaSubstituir', { entidade: entidade }).then(function () { passo(0); }).catch(function (er) { btn.disabled = false; erro(er); }); else passo(0);
   }
 };
+
