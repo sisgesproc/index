@@ -413,11 +413,39 @@ Pg.documentos = function (idProcesso, encerrado) {
       }), paginacao(r.pagination, function (p) { page = p; carregar(); })]);
     }).catch(function (e) { montar(tab, h('div', { class: 'aviso verm' }, e.message)); });
   }
-    /** Pré-visualização do documento (PDF, imagem e texto); outros tipos oferecem só o download. */
+    /** PDF desenhado com pdf.js (o visualizador nativo do navegador é bloqueado dentro do Apps Script). */
+  function visorPdf(x) {
+    const caixa = h('div', { class: 'visor-pdf' }, h('p', { class: 'vazio' }, 'Carregando o documento…'));
+    const falha = function () { caixa.replaceChildren(h('p', { class: 'vazio' }, 'Não foi possível exibir este PDF aqui. Use "Baixar" para abri-lo no seu aparelho.')); };
+    const base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    const carregar = window.pdfjsLib ? Promise.resolve() : new Promise(function (ok, no) {
+      const sc = document.createElement('script'); sc.src = base + 'pdf.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
+    });
+    carregar.then(function () {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+      const bin = atob(x.base64), dados = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) dados[i] = bin.charCodeAt(i);
+      return window.pdfjsLib.getDocument({ data: dados }).promise;
+    }).then(function (pdf) {
+      caixa.replaceChildren();
+      const largura = Math.max(280, (caixa.clientWidth || 700) - 16), total = Math.min(pdf.numPages, 40);
+      let seq = Promise.resolve();
+      for (let n = 1; n <= total; n++) seq = seq.then(function () { return pdf.getPage(n).then(function (pg) {
+        const v1 = pg.getViewport({ scale: 1 }), esc = largura / v1.width, vp = pg.getViewport({ scale: esc * (window.devicePixelRatio || 1) });
+        const cv = h('canvas', { class: 'visor-pag' }); cv.width = vp.width; cv.height = vp.height; cv.style.width = largura + 'px';
+        caixa.appendChild(cv);
+        return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+      }); });
+      if (pdf.numPages > total) seq = seq.then(function () { caixa.appendChild(h('p', { class: 'vazio' }, 'Exibindo as primeiras ' + total + ' páginas. Use "Baixar" para ver o restante.')); });
+      return seq;
+    }).catch(falha);
+    return caixa;
+  }
+  /** Pré-visualização do documento (PDF, imagem e texto); outros tipos oferecem só o download. */
   function visualizarDocumento(x) {
     const mime = String(x.mimeType || '').toLowerCase(), blob = blobDeBase64(x.base64, x.mimeType), url = URL.createObjectURL(blob);
     let corpo;
-    if (mime === 'application/pdf') corpo = h('iframe', { class: 'visor', src: url, title: x.nome });
+    if (mime === 'application/pdf') corpo = visorPdf(x);
     else if (mime.indexOf('image/') === 0) corpo = h('div', { class: 'visor-img' }, h('img', { src: url, alt: x.nome }));
     else if (mime.indexOf('text/') === 0) { const pre = h('pre', { class: 'visor-texto' }, ''); blob.text().then(function (t) { pre.textContent = t; }); corpo = pre; }
     else corpo = h('p', { class: 'vazio' }, 'Este tipo de arquivo não tem pré-visualização. Use "Baixar" para abri-lo no seu aparelho.');
