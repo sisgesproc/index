@@ -12,6 +12,8 @@ const Armazem = {
 };
 
 /* ------------------------------ servidor ----------------------------------- */
+/** Nome exibido na barra inferior de licença. */
+const LICENCIADO_PARA = 'Sebastião Torquato';
 function ocupar(delta) {
   App.ocupado += delta;
   const b = document.getElementById('barra-progresso');
@@ -267,7 +269,7 @@ function fecharMenuAcoes() {
 document.addEventListener('click', function (ev) { if (menuAcoesAberto && !menuAcoesAberto.caixa.contains(ev.target) && ev.target !== menuAcoesAberto.botao) fecharMenuAcoes(); });
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fecharMenuAcoes(); });
 window.addEventListener('resize', fecharMenuAcoes);
-window.addEventListener('scroll', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('.lateral')) return; fecharMenuAcoes(); }, true); // a rolagem do menu lateral não fecha o menu ⋮
+window.addEventListener('scroll', function (ev) { if (menuAcoesAberto && Date.now() - menuAcoesAberto.t < 300) return; /* rolagem de ajuste logo ao abrir não fecha */ if (ev.target && ev.target.closest && ev.target.closest('.lateral')) return; fecharMenuAcoes(); }, true); // a rolagem do menu lateral não fecha o menu ⋮
 function menuAcoes(conteudo) {
   const itens = [].concat(conteudo === undefined ? [] : conteudo).reduce(function (a, x) { return a.concat(x); }, []).filter(function (x) { return x !== null && x !== undefined && x !== false; });
   if (!itens.length) return null;
@@ -284,7 +286,7 @@ function menuAcoes(conteudo) {
     caixa.style.left = Math.max(8, Math.min(window.innerWidth - mw - 8, r.right - mw)) + 'px';
     caixa.style.top = (r.bottom + mh + 8 > window.innerHeight ? Math.max(8, r.top - mh - 4) : r.bottom + 4) + 'px';
     botao.setAttribute('aria-expanded', 'true');
-    menuAcoesAberto = { caixa: caixa, botao: botao };
+    menuAcoesAberto = { caixa: caixa, botao: botao, t: Date.now() };
   });
   return botao;
 }
