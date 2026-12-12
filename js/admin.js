@@ -221,9 +221,11 @@ Adm.blocoExemplos = function () {
  * Aplicação: login, shell e roteador
  * ========================================================================== */
 const Principal = {
+  /** Nome padrão da barra (nunca derruba a tela se o arquivo core.js estiver desatualizado). */
+  padraoLicenca: function () { return (window.SGP_CONFIG && window.SGP_CONFIG.licenciado) || (typeof LICENCIADO_PARA !== 'undefined' ? LICENCIADO_PARA : ''); },
   /** Barra inferior fixa "Licenciado para: ..." (nome em LICENCIADO_PARA; no GitHub pode vir de SGP_CONFIG.licenciado). */
   rodapeLicenca: function () {
-    const nome = (window.SGP_CONFIG && window.SGP_CONFIG.licenciado) || LICENCIADO_PARA;
+    const nome = Principal.padraoLicenca();
     if (!nome || document.getElementById('rodape-licenca')) return;
     const forte = h('strong', null, nome);
     document.body.appendChild(h('div', { id: 'rodape-licenca', class: 'rodape-licenca' },
@@ -232,13 +234,13 @@ const Principal = {
   /** O nome da planilha de licença só vale se o ID da planilha central estiver cadastrado nela; sem cadastro, fica o nome padrão (LICENCIADO_PARA). */
   atualizarLicenca: function () {
     const el = document.querySelector('#rodape-licenca strong'); if (!el) return;
-    const padrao = (window.SGP_CONFIG && window.SGP_CONFIG.licenciado) || LICENCIADO_PARA;
+    const padrao = Principal.padraoLicenca();
     const antes = App.silencioso; App.silencioso = true;
     api('sistema.licenca', {}).then(function (r) { el.textContent = (r && r.licenciado) || padrao; }).catch(function () { el.textContent = padrao; });
     App.silencioso = antes;
   },
   iniciar: function () {
-    Principal.rodapeLicenca(); Principal.atualizarLicenca();
+    try { Principal.rodapeLicenca(); Principal.atualizarLicenca(); } catch (e) { /* a barra de licença nunca impede o sistema de abrir */ }
     App.token = Armazem.ler('sgp_tk');
     window.addEventListener('hashchange', function () { App.rota = ''; Principal.rotear(); });
     // Dentro do iframe do Apps Script, links "#/..." não podem navegar o frame (ficaria em branco):
