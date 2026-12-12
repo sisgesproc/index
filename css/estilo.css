@@ -301,4 +301,9 @@ td.acoes{text-align:center;width:1%;white-space:nowrap}
 .visor-texto{max-height:70vh;overflow:auto;white-space:pre-wrap;background:#fff;border:1px solid var(--borda);border-radius:8px;padding:12px;font-size:13px}
 .visor-pdf{max-height:70vh;overflow:auto;background:#eee;border:1px solid var(--borda);border-radius:8px;padding:8px;text-align:center}
 .visor-pag{display:block;margin:0 auto 8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);max-width:100%;height:auto}
+.visor-pdf{max-height:none;overflow:visible}.visor-texto{max-height:none;overflow:visible}.visor-img img{max-height:none}
+.print-visor{display:none}
+@media print{body.imp-visor>*:not(.print-visor){display:none!important}body.imp-visor .print-visor{display:block!important}
+.print-visor img{display:block;max-width:100%;margin:0 auto;page-break-after:always}.print-visor img:last-child{page-break-after:auto}
+.print-visor pre{white-space:pre-wrap;font-size:12px}}
 
