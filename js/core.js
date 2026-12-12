@@ -35,9 +35,9 @@ function tratarResposta(r, resolve, reject) {
 /** Rolagem infinita: listas carregam de 20 em 20. A tela pede a "página" N; o servidor devolve as N*20 primeiras linhas
  *  (a tela mostra tudo o que já foi carregado) e a paginação informada reflete páginas de 20. */
 const TAMANHO_ROLAGEM = 100;
-function api(acao, payload) {
+function api(acao, payload, opc) {
   const o = payload && payload.opcoes;
-  if (!o || typeof o.page !== 'number') return apiBase(acao, payload);
+  if (!o || typeof o.page !== 'number') return apiBase(acao, payload, opc);
   const pedida = Math.max(1, o.page), p2 = Object.assign({}, payload, { opcoes: Object.assign({}, o, { page: 1, pageSize: TAMANHO_ROLAGEM * pedida }) });
   return apiBase(acao, p2).then(function (r) {
     if (r && r.pagination) { const t = r.pagination.total; r.pagination = { page: pedida, pageSize: TAMANHO_ROLAGEM, total: t, totalPages: Math.max(1, Math.ceil(t / TAMANHO_ROLAGEM)) }; }
@@ -46,7 +46,7 @@ function api(acao, payload) {
 }
 
 window.ocuparGlobal = ocupar;
-function apiBase(acao, payload) {
+function apiBase(acao, payload, opc) {
   const silencioso = !!App.silencioso; // chamadas de pré-carga em segundo plano não acendem o carregamento da página
   const ocupar = silencioso ? function () {} : window.ocuparGlobal;
   return new Promise(function (resolve, reject) {
@@ -60,6 +60,20 @@ function apiBase(acao, payload) {
     }
     const url = (window.SGP_CONFIG && window.SGP_CONFIG.apiUrl) || '';
     if (!url) { ocupar(-1); return reject(new Error('Endereço do servidor (apiUrl) não configurado.')); }
+    if (opc && opc.progresso) { // envio com progresso real de bytes (XMLHttpRequest)
+      const x = new XMLHttpRequest();
+      x.open('POST', url); x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+      x.upload.onprogress = function (ev) { if (ev.lengthComputable) opc.progresso(ev.loaded, ev.total); };
+      x.onerror = x.ontimeout = function () { ocupar(-1); reject(new Error('Falha de comunicação com o servidor.')); };
+      x.onload = function () {
+        ocupar(-1);
+        if (x.status < 200 || x.status >= 300) return reject(new Error('Servidor respondeu ' + x.status + '.'));
+        let r; try { r = JSON.parse(x.responseText); } catch (e) { return reject(new Error('Resposta inválida do servidor.')); }
+        tratarResposta(r, resolve, reject);
+      };
+      x.send(JSON.stringify({ token: App.token || '', acao: acao, payload: payload || {} }));
+      return;
+    }
     // text/plain evita o preflight de CORS; o corpo é o mesmo { token, acao, payload } do roteador do servidor
     fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: App.token || '', acao: acao, payload: payload || {} }), redirect: 'follow', credentials: 'omit' })
       .then(function (resp) { if (!resp.ok) throw new Error('Servidor respondeu ' + resp.status + '.'); return resp.json(); })
@@ -445,9 +459,25 @@ function baixarBase64(nome, mime, base64) {
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
 }
-function lerArquivoBase64(arquivo) {
+/** Barra de progresso: definir(percentual, texto) ou indeterminada(texto) quando não há como medir. */
+function barraProgresso() {
+  const preench = h('div', { class: 'prog-preench' }), texto = h('div', { class: 'prog-texto' }, ''), el = h('div', { class: 'prog', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, h('div', { class: 'prog-trilho' }, preench), texto);
+  el.style.display = 'none';
+  return {
+    el: el,
+    definir: function (pct, t) { el.style.display = ''; el.classList.remove('indet'); const v = Math.max(0, Math.min(100, Math.round(pct))); preench.style.width = v + '%'; el.setAttribute('aria-valuenow', String(v)); texto.textContent = (t ? t + ' ' : '') + v + '%'; },
+    indeterminada: function (t) { el.style.display = ''; el.classList.add('indet'); preench.style.width = '40%'; el.removeAttribute('aria-valuenow'); texto.textContent = t || ''; }
+  };
+}
+function blobDeBase64(base64, mime) {
+  const bin = atob(base64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: mime || 'application/octet-stream' });
+}
+function lerArquivoBase64(arquivo, aoProgredir) {
   return new Promise(function (resolve, reject) {
     const r = new FileReader();
+    if (aoProgredir) r.onprogress = function (ev) { if (ev.lengthComputable) aoProgredir(ev.loaded, ev.total); };
     r.onload = function () { resolve(String(r.result).split(',')[1] || ''); };
     r.onerror = function () { reject(new Error('Não foi possível ler o arquivo.')); };
     r.readAsDataURL(arquivo);
