@@ -276,9 +276,27 @@ td.acoes{text-align:center;width:1%;white-space:nowrap}
  .tabela-wrap td.c-desc::before{font-size:13px;color:var(--texto)}
  .tabela-wrap tr:has(td.c-tit) td:not([class*="c-"]):not(.acoes){order:6;flex:0 0 100%;font-size:13px;color:var(--texto)}
  .tabela-wrap tr:has(td.c-tit) td:not([class*="c-"]):not(.acoes)::before{font-size:13px;color:var(--cinza);font-weight:600}
+ .tabela-wrap tr:has(td.c-tit) td.c-data{order:2;font-size:12px;color:var(--cinza)}
+ .tabela-wrap tr:has(td.c-tit) td.c-data::before{font-size:12px;font-weight:400;color:var(--cinza)}
+ .tabela-wrap tr:has(td.c-tit) td.c-valor{order:4;flex:0 0 100%;font-size:19px;font-weight:700;color:var(--azul)}
+ .tabela-wrap tr:has(td.c-tit) td.c-valor::before{content:attr(data-rotulo);font-size:12px;font-weight:600;color:var(--cinza);display:block;margin:0}
+ .tabela-wrap tr:has(td.c-tit) td.c-outro{order:7;flex:0 0 100%;font-size:13px;color:var(--texto)}
+ .tabela-wrap tr:has(td.c-tit) td.c-outro::before{font-size:13px;font-weight:600;color:var(--cinza)}
+ .tabela-wrap tr:has(td.c-tit) td.c-outro:empty{display:none}
+ .tabela-wrap tr:has(td.c-valor) td.c-tipo{order:6}
  .tabela-wrap td.acoes{top:8px}
 }
 /* matriz de perfis e permissões */
 @media (min-width:861px){.cel-perm{text-align:center}}
 @media (max-width:860px){.tabela-wrap td.cel-perm{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}.tabela-wrap td.cel-perm::before{content:attr(data-rotulo);flex:1;font-weight:400;color:var(--texto)}}
+/* barra de progresso do envio de arquivos */
+.prog{margin-top:10px}.prog-trilho{height:10px;background:#e3e9f2;border-radius:99px;overflow:hidden}
+.prog-preench{height:100%;width:0;background:var(--azul2);border-radius:99px;transition:width .35s ease}
+.prog-texto{margin-top:6px;font-size:13px;color:var(--cinza)}
+.prog.indet .prog-preench{animation:prog-ind 1.1s ease-in-out infinite}
+@keyframes prog-ind{0%{margin-left:-40%}100%{margin-left:100%}}
+/* visualizador de documentos */
+.visor{width:100%;height:70vh;border:1px solid var(--borda);border-radius:8px;background:#fff}
+.visor-img{text-align:center}.visor-img img{max-width:100%;max-height:70vh;border-radius:8px}
+.visor-texto{max-height:70vh;overflow:auto;white-space:pre-wrap;background:#fff;border:1px solid var(--borda);border-radius:8px;padding:12px;font-size:13px}
 
