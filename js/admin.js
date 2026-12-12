@@ -228,10 +228,15 @@ const Principal = {
     const nome = Principal.padraoLicenca();
     if (!nome || document.getElementById('rodape-licenca')) return;
     const forte = h('strong', null, nome);
-    document.body.appendChild(h('div', { id: 'rodape-licenca', class: 'rodape-licenca' },
+    document.body.appendChild(h('div', { id: 'rodape-licenca', class: 'rodape-licenca', hidden: true },
       svgIcone(['M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z'], 'ico', 14), h('span', null, 'Licenciado para: '), forte));
   },
   /** O nome da planilha de licença só vale se o ID da planilha central estiver cadastrado nela; sem cadastro, fica o nome padrão (LICENCIADO_PARA). */
+  /** Mostra (após o login) ou esconde (tela de login) a barra de licença. */
+  mostrarLicenca: function (v) {
+    const b = document.getElementById('rodape-licenca'); if (!b) return;
+    b.hidden = !v; document.body.classList.toggle('com-licenca', !!v);
+  },
   atualizarLicenca: function () {
     const el = document.querySelector('#rodape-licenca strong'); if (!el) return;
     const padrao = Principal.padraoLicenca();
@@ -240,7 +245,7 @@ const Principal = {
     App.silencioso = antes;
   },
   iniciar: function () {
-    try { Principal.rodapeLicenca(); Principal.atualizarLicenca(); } catch (e) { /* a barra de licença nunca impede o sistema de abrir */ }
+    try { Principal.rodapeLicenca(); } catch (e) { /* a barra de licença nunca impede o sistema de abrir */ }
     App.token = Armazem.ler('sgp_tk');
     window.addEventListener('hashchange', function () { App.rota = ''; Principal.rotear(); });
     // Dentro do iframe do Apps Script, links "#/..." não podem navegar o frame (ficaria em branco):
@@ -281,6 +286,7 @@ const Principal = {
   },
 
   mostrarLogin: function (aviso) {
+    try { Principal.mostrarLicenca(false); } catch (e) { /* ignora */ }
     Principal.pararInatividade();
     Principal.aquecerServidor();
     const ident = h('input', { type: 'text', autocomplete: 'username', 'aria-label': 'E-mail' });
@@ -492,6 +498,7 @@ const Principal = {
   },
 
   montarShell: function () {
+    try { Principal.mostrarLicenca(true); Principal.atualizarLicenca(); } catch (e) { /* não impede o sistema */ }
     const varias = App.estado.empresas.length > 1;
     const opcoesEmp = App.estado.empresas.map(function (e) { return h('option', { value: e.ID_EMPRESA, selected: !App.todas && e.ID_EMPRESA === App.estado.idEmpresaAtiva }, e.NOME_FANTASIA || e.RAZAO_SOCIAL); });
     if ((varias || App.estado.adminGeral) && App.estado.idEmpresaAtiva) opcoesEmp.unshift(h('option', { value: '__TODAS__', selected: !!App.todas }, 'Todas as empresas'));
