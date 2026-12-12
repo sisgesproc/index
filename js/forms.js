@@ -328,6 +328,13 @@ const Cad = {
       if (entidade === 'TIPOS_PROCESSOS') {
         col.cls = { CODIGO: 'c-cod', TIPO_PROCESSO: 'c-tit', INSTANCIA: 'c-chip', CATEGORIA: 'c-chip', NATUREZA: 'c-chip', STATUS: 'c-st', DATA_ALTERACAO: 'c-atual so-cartao' }[k] || '';
         if (k === 'DATA_ALTERACAO') { col.r = 'Atualizado em'; col.ord = false; col.fmt = function (v) { return Fmt.data ? Fmt.data(v) : String(v || '').slice(0, 10); }; }
+      } else if (entidade === 'PAGAMENTOS' || entidade === 'CUSTAS_PROCESSUAIS' || entidade === 'PENHORAS') {
+        const mapa = { PAGAMENTOS: { DATA_VENCIMENTO: 'c-data', BENEFICIARIO: 'c-tit', DESCRICAO: 'c-desc', NUMERO_PARCELA: 'c-tipo', VALOR: 'c-valor', STATUS_EFETIVO: 'c-st', NUMERO_PROCESSO: 'c-tipo' },
+          CUSTAS_PROCESSUAIS: { DATA: 'c-data', TIPO_CUSTA: 'c-tit', DESCRICAO: 'c-desc', VALOR: 'c-valor', NUMERO_PROCESSO: 'c-tipo' },
+          PENHORAS: { DATA: 'c-data', TIPO_PENHORA: 'c-tit', INSTITUICAO: 'c-desc', VALOR_BLOQUEADO: 'c-valor', STATUS: 'c-st', NUMERO_PROCESSO: 'c-tipo' } }[entidade];
+        col.cls = mapa[k] || 'c-outro';
+        if (k === 'NUMERO_PARCELA') col.rm = 'Parcela';
+        if (k === 'NUMERO_PROCESSO') col.rm = 'Processo';
       } else if (entidade === 'MODELOS_PETICAO') {
         col.cls = { TITULO: 'c-tit', ID_TIPO_PROCESSO: 'c-tipo', DESCRICAO: 'c-desc', STATUS: 'c-st' }[k] || '';
         if (k === 'ID_TIPO_PROCESSO') col.rm = 'Tipo';
