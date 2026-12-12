@@ -221,7 +221,24 @@ Adm.blocoExemplos = function () {
  * Aplicação: login, shell e roteador
  * ========================================================================== */
 const Principal = {
+  /** Barra inferior fixa "Licenciado para: ..." (nome em LICENCIADO_PARA; no GitHub pode vir de SGP_CONFIG.licenciado). */
+  rodapeLicenca: function () {
+    const nome = (window.SGP_CONFIG && window.SGP_CONFIG.licenciado) || LICENCIADO_PARA;
+    if (!nome || document.getElementById('rodape-licenca')) return;
+    const forte = h('strong', null, nome);
+    document.body.appendChild(h('div', { id: 'rodape-licenca', class: 'rodape-licenca' },
+      svgIcone(['M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z'], 'ico', 14), h('span', null, 'Licenciado para: '), forte));
+  },
+  /** O nome da planilha de licença só vale se o ID da planilha central estiver cadastrado nela; sem cadastro, fica o nome padrão (LICENCIADO_PARA). */
+  atualizarLicenca: function () {
+    const el = document.querySelector('#rodape-licenca strong'); if (!el) return;
+    const padrao = (window.SGP_CONFIG && window.SGP_CONFIG.licenciado) || LICENCIADO_PARA;
+    const antes = App.silencioso; App.silencioso = true;
+    api('sistema.licenca', {}).then(function (r) { el.textContent = (r && r.licenciado) || padrao; }).catch(function () { el.textContent = padrao; });
+    App.silencioso = antes;
+  },
   iniciar: function () {
+    Principal.rodapeLicenca(); Principal.atualizarLicenca();
     App.token = Armazem.ler('sgp_tk');
     window.addEventListener('hashchange', function () { App.rota = ''; Principal.rotear(); });
     // Dentro do iframe do Apps Script, links "#/..." não podem navegar o frame (ficaria em branco):
