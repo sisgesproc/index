@@ -1,3 +1,4 @@
+
 /* ============================================================================
  * SISPROC — JSPaginas: dashboard, processos, movimentações, audiências,
  * financeiro, documentos, relatórios e auditoria.
@@ -70,9 +71,9 @@ Pg.processos = function () {
   const enc = h('select', { 'aria-label': 'Encerramento', onchange: function () { f.ENCERRADO = enc.value; page = 1; carregar(); } }, h('option', { value: 'NAO' }, 'Em andamento'), h('option', { value: 'SIM' }, 'Encerrados'), h('option', { value: '' }, 'Todos'));
   function colsProc(todas, texto) {
     return (todas ? [{ k: 'EMPRESA', r: 'Empresa' }] : []).concat([
-      { k: 'NUMERO_PROCESSO', r: 'Nº do processo', fmt: function (v, l) { return todas || texto ? (v || l.ID_PROCESSO) : h('a', { href: '#/processo/' + l.ID_PROCESSO }, v || l.ID_PROCESSO); } },
-      { k: 'TIPO_PROCESSO', r: 'Tipo' }, { k: 'RECLAMANTE', r: 'Reclamante' }, { k: 'SITUACAO', r: 'Situação', fmt: function (v, l) { return texto ? v : selo(v, l.ENCERRADO ? 'verm' : 'azul'); } },
-      { k: 'ADVOGADO_RESPONSAVEL', r: 'Advogado' }, { k: 'DATA_ABERTURA', r: 'Abertura', t: 'data' }, { k: 'DURACAO', r: 'Duração', ord: false }, { k: 'VALOR_CAUSA', r: 'Valor da causa', t: 'moeda' }]);
+      { k: 'NUMERO_PROCESSO', r: 'Nº do processo', cls: 'c-tit', fmt: function (v, l) { return todas || texto ? (v || l.ID_PROCESSO) : h('a', { href: '#/processo/' + l.ID_PROCESSO }, v || l.ID_PROCESSO); } },
+      { k: 'TIPO_PROCESSO', r: 'Tipo', cls: 'c-tipo' }, { k: 'RECLAMANTE', r: 'Reclamante', cls: 'c-desc' }, { k: 'SITUACAO', r: 'Situação', cls: 'c-st', fmt: function (v, l) { return texto ? v : selo(v, l.ENCERRADO ? 'verm' : 'azul'); } },
+      { k: 'ADVOGADO_RESPONSAVEL', r: 'Advogado', cls: 'c-outro' }, { k: 'DATA_ABERTURA', r: 'Abertura', t: 'data', cls: 'c-data' }, { k: 'DURACAO', r: 'Duração', ord: false, cls: 'c-outro' }, { k: 'VALOR_CAUSA', r: 'Valor da causa', t: 'moeda', cls: 'c-valor' }]);
   }
   function carregar() {
     if (!tab.firstChild && !document.querySelector('.carga-pagina')) montar(tab, cargaPagina());
@@ -253,8 +254,8 @@ Pg.movimentacoes = function (idProcesso, encerrado) {
   function carregar() {
     if (!tab.firstChild && !document.querySelector('.carga-pagina')) montar(tab, cargaPagina());
     api('mov.listar', { filtros: idProcesso ? { ID_PROCESSO: idProcesso } : {}, opcoes: { page: page, pageSize: 25, termoBusca: termo } }).then(function (r) {
-      const cols = [{ k: 'DATA_MOVIMENTACAO', r: 'Data', t: 'data' }].concat(idProcesso ? [] : [{ k: 'NUMERO_PROCESSO', r: 'Processo', fmt: function (v, l) { return h('a', { href: '#/processo/' + l.ID_PROCESSO }, v); } }]).concat([
-        { k: 'TIPO_MOVIMENTACAO', r: 'Tipo' }, { k: 'DESCRICAO', r: 'Descrição' }, { k: 'RESPONSAVEL', r: 'Responsável' }, { k: 'PRAZO', r: 'Prazo', t: 'data' },
+      const cols = [{ k: 'DATA_MOVIMENTACAO', r: 'Data', t: 'data', cls: 'c-data' }].concat(idProcesso ? [] : [{ k: 'NUMERO_PROCESSO', r: 'Processo', cls: 'c-tipo', fmt: function (v, l) { return h('a', { href: '#/processo/' + l.ID_PROCESSO }, v); } }]).concat([
+        { k: 'TIPO_MOVIMENTACAO', r: 'Tipo', cls: 'c-tit' }, { k: 'DESCRICAO', r: 'Descrição', cls: 'c-desc' }, { k: 'RESPONSAVEL', r: 'Responsável', cls: 'c-outro' }, { k: 'PRAZO', r: 'Prazo', t: 'data', cls: 'c-outro' },
         { k: 'STATUS_MOVIMENTACAO', r: 'Situação', fmt: function (v) { return selo(v, v === 'CANCELADA' ? 'verm' : 'azul'); } }]);
       montar(tab, [tabela(cols, r.data, function (l) {
         const livre = !encerrado && l.STATUS_MOVIMENTACAO !== 'CANCELADA' && ['Abertura', 'Encerramento'].indexOf(l.TIPO_MOVIMENTACAO) < 0;
@@ -406,26 +407,50 @@ Pg.documentos = function (idProcesso, encerrado) {
     if (!tab.firstChild && !document.querySelector('.carga-pagina')) montar(tab, cargaPagina());
     api('doc.listar', { filtros: idProcesso ? { ID_PROCESSO: idProcesso } : {}, opcoes: { page: page, pageSize: 25, termoBusca: termo } }).then(function (r) {
       montar(tab, [tabela([{ k: 'NOME_DOCUMENTO', r: 'Documento' }, { k: 'TIPO_DOCUMENTO', r: 'Tipo' }, { k: 'DATA_UPLOAD', r: 'Enviado em', fmt: function (v) { return Fmt.dataHora(v); } }, { k: 'USUARIO_UPLOAD', r: 'Enviado por' }, { k: 'OBSERVACOES', r: 'Observações' }], r.data, function (d) {
-        return [h('button', { class: 'btn mini', type: 'button', onclick: function () { api('doc.baixar', { id: d.ID_DOCUMENTO }).then(function (x) { baixarBase64(x.nome, x.mimeType, x.base64); }).catch(erro); } }, 'Baixar'),
+        return [h('button', { class: 'btn mini', type: 'button', onclick: function () { api('doc.baixar', { id: d.ID_DOCUMENTO }).then(function (x) { visualizarDocumento(x); }).catch(erro); } }, 'Visualizar'),
+          h('button', { class: 'btn mini', type: 'button', onclick: function () { api('doc.baixar', { id: d.ID_DOCUMENTO }).then(function (x) { baixarBase64(x.nome, x.mimeType, x.base64); }).catch(erro); } }, 'Baixar'),
           podeX('EXCLUIR_LOGICO') && !encerrado ? h('button', { class: 'btn mini perigo', type: 'button', onclick: function () { confirmar('Inativar este documento? O arquivo é mantido no Drive.', { justificativa: true, perigo: true }).then(function (j) { if (j) api('doc.inativar', { id: d.ID_DOCUMENTO, justificativa: j }).then(function () { toast('Documento inativado.', 'ok'); carregar(); }).catch(erro); }); } }, 'Inativar') : null];
       }), paginacao(r.pagination, function (p) { page = p; carregar(); })]);
     }).catch(function (e) { montar(tab, h('div', { class: 'aviso verm' }, e.message)); });
+  }
+    /** Pré-visualização do documento (PDF, imagem e texto); outros tipos oferecem só o download. */
+  function visualizarDocumento(x) {
+    const mime = String(x.mimeType || '').toLowerCase(), blob = blobDeBase64(x.base64, x.mimeType), url = URL.createObjectURL(blob);
+    let corpo;
+    if (mime === 'application/pdf') corpo = h('iframe', { class: 'visor', src: url, title: x.nome });
+    else if (mime.indexOf('image/') === 0) corpo = h('div', { class: 'visor-img' }, h('img', { src: url, alt: x.nome }));
+    else if (mime.indexOf('text/') === 0) { const pre = h('pre', { class: 'visor-texto' }, ''); blob.text().then(function (t) { pre.textContent = t; }); corpo = pre; }
+    else corpo = h('p', { class: 'vazio' }, 'Este tipo de arquivo não tem pré-visualização. Use "Baixar" para abri-lo no seu aparelho.');
+    modal({ titulo: x.nome, subtitulo: 'Pré-visualização', largo: true, corpo: corpo, aoFechar: function () { URL.revokeObjectURL(url); },
+      botoes: [{ texto: 'Fechar' }, { texto: 'Baixar', classe: 'primario', fecha: false, acao: function () { baixarBase64(x.nome, x.mimeType, x.base64); return { then: true }; } }] });
   }
   function enviar() {
     const campos = [idProcesso ? null : { n: 'ID_PROCESSO', r: 'Processo', t: 'ref', ref: 'PROCESSOS', obrig: true },
       { n: 'TIPO_DOCUMENTO', r: 'Tipo de documento', t: 'lista', obrig: true, opcoes: App.meta.listas.TIPO_DOCUMENTO }, { n: 'OBSERVACOES', r: 'Observações', t: 'textolongo' }].filter(Boolean);
     const f = formulario(campos, {}, {});
     const arq = h('input', { type: 'file', 'aria-label': 'Arquivo' });
-    modal({ titulo: 'Enviar documento', corpo: [f.el, h('div', { class: 'campo' }, h('label', { class: 'req' }, 'Arquivo (máx. 7 MB)'), arq, h('div', { class: 'dica' }, 'PDF, imagens, Office, texto, CSV e ZIP. Os arquivos ficam privados no Google Drive da empresa.'))],
+    const barra = barraProgresso();
+    modal({ titulo: 'Enviar documento', corpo: [f.el, h('div', { class: 'campo' }, h('label', { class: 'req' }, 'Arquivo (máx. 7 MB)'), arq, h('div', { class: 'dica' }, 'PDF, imagens, Office, texto, CSV e ZIP. Os arquivos ficam privados no Google Drive da empresa.'), barra.el)],
       botoes: [{ texto: 'Cancelar' }, { texto: 'Enviar', classe: 'primario', fecha: false, acao: function (btn, fechar) {
         const msg = f.validar(); if (msg) { toast(msg, 'erro'); return { then: true }; }
         if (!arq.files.length) { toast('Selecione um arquivo.', 'erro'); return { then: true }; }
         if (arq.files[0].size > 7 * 1024 * 1024) { toast('Arquivo maior que 7 MB.', 'erro'); return { then: true }; }
-        btn.disabled = true;
-        lerArquivoBase64(arq.files[0]).then(function (b64) {
+        btn.disabled = true; arq.disabled = true;
+        const pr = barra, tam = arq.files[0].size;
+        let est = null;
+        const parar = function () { if (est) { clearInterval(est); est = null; } };
+        pr.definir(0, 'Lendo o arquivo…');
+        lerArquivoBase64(arq.files[0], function (c, t) { pr.definir(c / t * 15, 'Lendo o arquivo…'); }).then(function (b64) {
           const d = f.valores(); if (idProcesso) d.ID_PROCESSO = idProcesso; d.NOME_DOCUMENTO = arq.files[0].name; d.base64 = b64;
-          return api('doc.enviar', { dados: d });
-        }).then(function () { toast('Documento enviado.', 'ok'); fechar(); carregar(); }).catch(function (e) { btn.disabled = false; erro(e); });
+          pr.definir(15, 'Enviando para o Google Drive…');
+          let medido = false;
+          // fora do Apps Script o envio informa os bytes reais; dentro dele o navegador não informa, então a barra avança por estimativa
+          if (emAppsScript()) { let pct = 15; est = setInterval(function () { pct += (92 - pct) * (tam > 2e6 ? 0.03 : 0.06); pr.definir(pct, 'Enviando para o Google Drive…'); }, 400); }
+          const antes = App.silencioso; App.silencioso = true; // a barra substitui o círculo global
+          try {
+            return api('doc.enviar', { dados: d }, { progresso: function (c, t) { medido = true; const p = 15 + c / t * 75; if (c >= t) pr.definir(92, 'Salvando no Google Drive…'); else pr.definir(p, 'Enviando para o Google Drive…'); } });
+          } finally { App.silencioso = antes; }
+        }).then(function () { parar(); pr.definir(100, 'Concluído'); toast('Documento enviado.', 'ok'); setTimeout(function () { fechar(); carregar(); }, 350); }).catch(function (e) { parar(); btn.disabled = false; arq.disabled = false; barra.el.style.display = 'none'; erro(e); });
         return { then: true };
       } }] });
   }
@@ -473,3 +498,4 @@ Pg.auditoria = function () {
   carregar();
   return area;
 };
+
