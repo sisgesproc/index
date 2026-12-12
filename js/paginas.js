@@ -441,6 +441,18 @@ Pg.documentos = function (idProcesso, encerrado) {
     }).catch(falha);
     return caixa;
   }
+  /** Imprime só o conteúdo da pré-visualização (copia para uma área própria de impressão). */
+  function imprimirVisor(corpo) {
+    const area = h('div', { class: 'print-visor' });
+    corpo.querySelectorAll('canvas').forEach(function (c) { const i = h('img', { src: c.toDataURL('image/png') }); area.appendChild(i); });
+    corpo.querySelectorAll('img').forEach(function (i) { area.appendChild(i.cloneNode(true)); });
+    corpo.querySelectorAll('pre').forEach(function (p) { area.appendChild(p.cloneNode(true)); });
+    if (!area.childNodes.length) { toast('Nada para imprimir neste tipo de arquivo. Use "Baixar".', 'erro'); return; }
+    document.body.appendChild(area); document.body.classList.add('imp-visor');
+    const fim = function () { document.body.classList.remove('imp-visor'); if (area.parentNode) area.parentNode.removeChild(area); window.removeEventListener('afterprint', fim); };
+    window.addEventListener('afterprint', fim);
+    setTimeout(function () { window.print(); }, 100);
+  }
   /** Pré-visualização do documento (PDF, imagem e texto); outros tipos oferecem só o download. */
   function visualizarDocumento(x) {
     const mime = String(x.mimeType || '').toLowerCase(), blob = blobDeBase64(x.base64, x.mimeType), url = URL.createObjectURL(blob);
@@ -450,7 +462,7 @@ Pg.documentos = function (idProcesso, encerrado) {
     else if (mime.indexOf('text/') === 0) { const pre = h('pre', { class: 'visor-texto' }, ''); blob.text().then(function (t) { pre.textContent = t; }); corpo = pre; }
     else corpo = h('p', { class: 'vazio' }, 'Este tipo de arquivo não tem pré-visualização. Use "Baixar" para abri-lo no seu aparelho.');
     modal({ titulo: x.nome, subtitulo: 'Pré-visualização', largo: true, corpo: corpo, aoFechar: function () { URL.revokeObjectURL(url); },
-      botoes: [{ texto: 'Fechar' }, { texto: 'Baixar', classe: 'primario', fecha: false, acao: function () { baixarBase64(x.nome, x.mimeType, x.base64); return { then: true }; } }] });
+      botoes: [{ texto: 'Fechar' }, { texto: 'Imprimir', fecha: false, acao: function () { imprimirVisor(corpo); return { then: true }; } }, { texto: 'Baixar', classe: 'primario', fecha: false, acao: function () { baixarBase64(x.nome, x.mimeType, x.base64); return { then: true }; } }] });
   }
   function enviar() {
     const campos = [idProcesso ? null : { n: 'ID_PROCESSO', r: 'Processo', t: 'ref', ref: 'PROCESSOS', obrig: true },
