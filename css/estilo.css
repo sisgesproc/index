@@ -309,7 +309,7 @@ td.acoes{text-align:center;width:1%;white-space:nowrap}
 /* barra inferior de licença */
 .rodape-licenca{position:fixed;left:0;right:0;bottom:0;height:34px;z-index:70;background:#fff;border-top:1px solid var(--borda);display:flex;align-items:center;gap:6px;padding:0 16px 0 78px;font-size:13px;color:var(--cinza)}
 .rodape-licenca .ico{color:var(--azul2);flex-shrink:0}.rodape-licenca strong{color:#1b2433}
-body{padding-bottom:34px}
+body.com-licenca{padding-bottom:34px}.rodape-licenca[hidden]{display:none}
 @media (max-width:860px){.rodape-licenca{justify-content:center;padding:0 12px}}
-@media print{.rodape-licenca{display:none!important}body{padding-bottom:0}}
+@media print{.rodape-licenca{display:none!important}body.com-licenca{padding-bottom:0}}
 
