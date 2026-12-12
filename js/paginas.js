@@ -407,16 +407,18 @@ Pg.documentos = function (idProcesso, encerrado) {
     if (!tab.firstChild && !document.querySelector('.carga-pagina')) montar(tab, cargaPagina());
     api('doc.listar', { filtros: idProcesso ? { ID_PROCESSO: idProcesso } : {}, opcoes: { page: page, pageSize: 25, termoBusca: termo } }).then(function (r) {
       montar(tab, [tabela([{ k: 'NOME_DOCUMENTO', r: 'Documento' }, { k: 'TIPO_DOCUMENTO', r: 'Tipo' }, { k: 'DATA_UPLOAD', r: 'Enviado em', fmt: function (v) { return Fmt.dataHora(v); } }, { k: 'USUARIO_UPLOAD', r: 'Enviado por' }, { k: 'OBSERVACOES', r: 'Observações' }], r.data, function (d) {
-        return [h('button', { class: 'btn mini', type: 'button', onclick: function () { api('doc.baixar', { id: d.ID_DOCUMENTO }).then(function (x) { visualizarDocumento(x); }).catch(erro); } }, 'Visualizar'),
-          h('button', { class: 'btn mini', type: 'button', onclick: function () { api('doc.baixar', { id: d.ID_DOCUMENTO }).then(function (x) { baixarBase64(x.nome, x.mimeType, x.base64); }).catch(erro); } }, 'Baixar'),
+        return [h('button', { class: 'btn mini', type: 'button', onclick: function () { document.body.appendChild(cargaPagina()); api('doc.baixar', { id: d.ID_DOCUMENTO }).then(function (x) { visualizarDocumento(x); }).catch(erro); } }, 'Visualizar'),
+          h('button', { class: 'btn mini', type: 'button', onclick: function () { document.body.appendChild(cargaPagina()); api('doc.baixar', { id: d.ID_DOCUMENTO }).then(function (x) { baixarBase64(x.nome, x.mimeType, x.base64); }).catch(erro); } }, 'Baixar'),
           podeX('EXCLUIR_LOGICO') && !encerrado ? h('button', { class: 'btn mini perigo', type: 'button', onclick: function () { confirmar('Inativar este documento? O arquivo é mantido no Drive.', { justificativa: true, perigo: true }).then(function (j) { if (j) api('doc.inativar', { id: d.ID_DOCUMENTO, justificativa: j }).then(function () { toast('Documento inativado.', 'ok'); carregar(); }).catch(erro); }); } }, 'Inativar') : null];
       }), paginacao(r.pagination, function (p) { page = p; carregar(); })]);
     }).catch(function (e) { montar(tab, h('div', { class: 'aviso verm' }, e.message)); });
   }
     /** PDF desenhado com pdf.js (o visualizador nativo do navegador é bloqueado dentro do Apps Script). */
   function visorPdf(x) {
-    const caixa = h('div', { class: 'visor-pdf' }, h('p', { class: 'vazio' }, 'Carregando o documento…'));
-    const falha = function () { caixa.replaceChildren(h('p', { class: 'vazio' }, 'Não foi possível exibir este PDF aqui. Use "Baixar" para abri-lo no seu aparelho.')); };
+    const giro = cargaPagina(); document.body.appendChild(giro);
+    const tirar = function () { if (giro.parentNode) giro.parentNode.removeChild(giro); };
+    const caixa = h('div', { class: 'visor-pdf' });
+    const falha = function () { tirar(); caixa.replaceChildren(h('p', { class: 'vazio' }, 'Não foi possível exibir este PDF aqui. Use "Baixar" para abri-lo no seu aparelho.')); };
     const base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
     const carregar = window.pdfjsLib ? Promise.resolve() : new Promise(function (ok, no) {
       const sc = document.createElement('script'); sc.src = base + 'pdf.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
@@ -436,6 +438,7 @@ Pg.documentos = function (idProcesso, encerrado) {
         caixa.appendChild(cv);
         return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
       }); });
+      seq = seq.then(tirar);
       if (pdf.numPages > total) seq = seq.then(function () { caixa.appendChild(h('p', { class: 'vazio' }, 'Exibindo as primeiras ' + total + ' páginas. Use "Baixar" para ver o restante.')); });
       return seq;
     }).catch(falha);
@@ -462,7 +465,7 @@ Pg.documentos = function (idProcesso, encerrado) {
     else if (mime.indexOf('text/') === 0) { const pre = h('pre', { class: 'visor-texto' }, ''); blob.text().then(function (t) { pre.textContent = t; }); corpo = pre; }
     else corpo = h('p', { class: 'vazio' }, 'Este tipo de arquivo não tem pré-visualização. Use "Baixar" para abri-lo no seu aparelho.');
     modal({ titulo: x.nome, subtitulo: 'Pré-visualização', largo: true, corpo: corpo, aoFechar: function () { URL.revokeObjectURL(url); },
-      botoes: [{ texto: 'Fechar' }, { texto: 'Imprimir', fecha: false, acao: function () { imprimirVisor(corpo); return { then: true }; } }, { texto: 'Baixar', classe: 'primario', fecha: false, acao: function () { baixarBase64(x.nome, x.mimeType, x.base64); return { then: true }; } }] });
+      botoes: [{ texto: 'Imprimir', fecha: false, acao: function () { imprimirVisor(corpo); return { then: true }; } }, { texto: 'Baixar', classe: 'primario', fecha: false, acao: function () { baixarBase64(x.nome, x.mimeType, x.base64); return { then: true }; } }, { texto: 'Fechar' }] });
   }
   function enviar() {
     const campos = [idProcesso ? null : { n: 'ID_PROCESSO', r: 'Processo', t: 'ref', ref: 'PROCESSOS', obrig: true },
